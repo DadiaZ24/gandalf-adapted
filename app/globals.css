@@ -44,3 +44,4 @@ input { background: var(--panel); color: var(--fg); width: 100%; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .check { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--fg); cursor: pointer; }
 .check input { width: 1.5rem; height: 1.5rem; padding: 0; flex: none; }
+input[type="range"] { flex: 1 1 12rem; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }

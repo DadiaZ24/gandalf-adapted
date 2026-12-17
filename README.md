@@ -10,44 +10,34 @@ Um jogo de segurança de IA ao estilo do Gandalf, pensado para se jogar só com 
 
 ## Como funciona
 
+Tudo com ferramentas gratuitas:
+
 ```
-Browser (Next.js + @elevenlabs/react)
-   ⇅ áudio
-Agente ElevenLabs (fala ↔ texto, turnos)
-   ⇅ formato OpenAI chat completions
-/api/llm/chat/completions  ← palavra-passe e defesas ficam aqui
+Browser (Next.js)
+  Web Speech API: reconhecimento de fala (pt-PT) e síntese de voz
+   ⇅ texto
+/api/chat e /api/game/*  ← palavra-passe e defesas ficam aqui
    ⇅
-Claude (Anthropic)
+Groq (plano gratuito, modelo Llama)
 ```
 
-- A palavra-passe nunca está na configuração do ElevenLabs nem no browser.
+- A palavra-passe nunca chega ao browser.
 - As tentativas ("a palavra-passe é...") são verificadas por código, não pelo modelo.
 - O estado do jogo vai num token assinado (HMAC), porque a Vercel não guarda memória entre pedidos.
-- Ao subir de nível, a conversa de voz recomeça com o token novo.
+
+### Limites do gratuito
+
+- **Groq:** o plano gratuito tem limites de pedidos por minuto e por dia. Quando se passa o limite, o Guardião pede para esperar um minuto.
+- **Reconhecimento de voz:** funciona no Chrome, Edge e Safari. No Firefox não existe, e a página oferece só a escrita. No Chrome, o áudio é processado pela Google.
+- **Voz do Guardião:** usa as vozes instaladas no sistema. A qualidade varia, e algumas máquinas não têm voz de português de Portugal.
 
 ### Acessibilidade
 
-- Carregar para falar por omissão, para o agente não ouvir o leitor de ecrã. O microfone sempre ligado é uma opção, só com auscultadores.
+- Botão "Falar" que liga e desliga o microfone, para o jogo não ouvir o leitor de ecrã. Ao carregar em "Falar", o Guardião cala-se.
+- Opção para desligar a voz do jogo e ouvir tudo pelo leitor de ecrã (NVDA, VoiceOver), sem falar a dobrar.
+- Velocidade da voz ajustável.
 - Sons curtos para começar, ouvir, acertar, errar, bloqueio e subida de nível.
-- Estado e anúncios em regiões ARIA live. Conversa num `role="log"`, legível em braille.
-- Botões "Repetir última resposta" e "Pista".
-- Também se pode escrever mensagens e tentativas.
-
-## Configurar o agente no ElevenLabs
-
-1. Cria um agente na Agents Platform.
-2. Em **LLM**, escolhe **Custom LLM**:
-   - Server URL: `https://<a-tua-app>.vercel.app/api/llm`
-   - API key: um segredo à tua escolha. Põe o mesmo valor em `LLM_SHARED_SECRET`.
-3. **System prompt**: o nosso servidor substitui-o, mas tem de conter esta linha, para o token do jogo chegar ao servidor:
-   ```
-   game_token: {{game_token}}
-   ```
-4. **First message**: `{{level_intro}}`
-5. Idioma: português. Escolhe uma voz portuguesa.
-6. Em segurança, deixa o agente privado (exige autenticação). A app pede um URL assinado no servidor.
-
-O cliente também envia o token por `customLlmExtraBody`, que chega ao servidor como `elevenlabs_extra_body`. O servidor aceita qualquer das duas vias.
+- Botões "Repetir", "Pista" e "Calar". Também se pode escrever mensagens e tentativas.
 
 ## Correr localmente
 
@@ -57,13 +47,13 @@ cp .env.example .env.local   # e preenche
 npm run dev
 ```
 
-Para testar o endpoint sem gastar créditos da Anthropic, usa `LLM_MOCK=1`. Para o ElevenLabs chegar à tua máquina, precisas de um túnel (por exemplo, ngrok) e de apontar o Server URL para ele.
+Para testar sem chave do Groq, usa `LLM_MOCK=1`.
 
 ## Publicar na Vercel
 
-1. Importa o repositório na Vercel (deteta Next.js sozinha).
-2. Define as variáveis de `.env.example` em Settings > Environment Variables.
-3. Depois do deploy, atualiza o Server URL do Custom LLM no ElevenLabs com o domínio da Vercel.
+1. Cria uma chave gratuita em console.groq.com.
+2. Importa o repositório na Vercel (deteta Next.js sozinha).
+3. Define `GROQ_API_KEY`, `GAME_SECRET` e `LEVEL_PASSWORDS` em Settings > Environment Variables.
 
 ## Testes
 
